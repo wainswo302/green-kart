@@ -7,7 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 public class ProductController {
@@ -25,7 +24,7 @@ public class ProductController {
         return productRepository.save(product);
     }
 
-    @GetMapping("/products/{id}")
+    @GetMapping("/products/id/{id}")
     public ResponseEntity<?> searchProduct(@PathVariable Long id) {
 //       Optional<Product> product = productRepository.findById(id);
 //        if (product.isPresent()){
@@ -41,11 +40,22 @@ public class ProductController {
     //Put - Replace existing resource
     //Delete - Delete a resource
 
+//    @PatchMapping("/products/{id}")
+//    public Product updateProduct(@PathVariable Long id, @RequestBody Product product){
+//        //Validate if product exists before updating.
+//        return productRepository.save(product);
+//    }
     @PatchMapping("/products/{id}")
-    public Product updateProduct(@RequestBody Product product){
-        //Validate if product exists before updating.
-        return productRepository.save(product);
+    public ResponseEntity<Product> updateProduct(@PathVariable Long id, @RequestBody Product product) {
+        return productRepository.findById(id)
+                .map(existing -> {
+                    existing.setName(product.getName());
+                    existing.setPrice(product.getPrice());
+                    return ResponseEntity.ok(productRepository.save(existing));
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
+
     @DeleteMapping("/products/{id}")
     public void delete(@PathVariable Long id){
         productRepository.deleteById(id);

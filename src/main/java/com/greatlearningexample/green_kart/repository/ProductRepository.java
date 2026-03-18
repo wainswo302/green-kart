@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Optional;
 
-@RestController
+//@RestController
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
     //Query methods
